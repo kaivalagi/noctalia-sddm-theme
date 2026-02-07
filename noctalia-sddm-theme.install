@@ -1,0 +1,35 @@
+post_install() {
+  cat <<EOF
+==> IMPORTANT: Noctalia SDDM Theme Installation Notes <==
+
+1. To activate the theme:
+   Edit your SDDM configuration file (usually /etc/sddm.conf
+   or a file in /etc/sddm.conf.d/) and set the theme:
+
+   [Theme]
+   Current=noctalia
+
+2. For Noctalia-Shell Color-Sync (optional):
+   Edit your user configuration file (~/.config/noctalia/user-templates.toml)
+   and add the following lines:
+
+   [templates.sddm]
+   input_path = "/usr/share/sddm/themes/noctalia/theme.template.conf"
+   output_path = "/usr/share/sddm/themes/noctalia/theme.conf"
+
+3. For Noctalia-Shell Wallpaper-Sync (optional):
+   Open Noctalia-Shell Settings > Hooks and add the following
+   to the "Wallpaper changed" hook:
+
+   /usr/share/sddm/themes/noctalia/sync-shell-wallpaper.sh
+
+   Also, ensure write permissions for the wallpaper file if needed:
+   sudo chmod 666 "/usr/share/sddm/themes/noctalia/Assets/background.png"
+
+After making these changes, restart SDDM for the theme to take effect.
+EOF
+}
+
+post_upgrade() {
+  post_install
+}

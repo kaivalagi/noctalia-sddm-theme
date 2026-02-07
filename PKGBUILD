@@ -12,6 +12,7 @@ optdepends=('jq: for wallpaper sync functionality'
 makedepends=('git') # To clone the repository
 source=("git+${url}.git")
 sha256sums=('SKIP') # Use SKIP for git sources
+install=${pkgname}.install
 
 package() {
     # Change to the source directory, which will be 'noctalia-sddm-theme' due to git clone
