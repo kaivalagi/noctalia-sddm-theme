@@ -10,8 +10,8 @@ and [Noctalia Dev](https://noctalia.dev/)
 ## Features
 
 - Multiple user support (clicking top card allows you to switch between users)
-- Color sync with Notcatlia-Shell via user-templates (optional)
-- Script for instalation / removal `./installer/install.sh
+- Color sync with Noctalia-Shell via user-templates (optional)
+- Script for installation / removal `./installer/install.sh
   - theme directory : `/var/lib/noctalia-sddm` (symlinked to `/usr/share/sddm/themes/noctalia` for SDDM discovery)
   - SDDM configuration : `/etc/sddm.conf` if default is not found you will be prompted
     to select a .conf file from within `/etc/sddm.conf.d/` directory
