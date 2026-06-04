@@ -23,9 +23,9 @@ Item {
     property real value: 0
     property real maximum: 60
     property real lineWidth: 4 * Global.scaleFactor
-    property color backgroundColor: config.mSurfaceVariant
-    property color progressColor: config.mPrimary
-    property color textColor: config.mOnSurface
+    property color backgroundColor: Global.mSurfaceVariant
+    property color progressColor: Global.mPrimary
+    property color textColor: Global.mOnSurface
     // current time
     property date currentTime: new Date()
     property color trackColor: Global.getColorOffset(backgroundColor)

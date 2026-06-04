@@ -8,8 +8,11 @@ OLD_THEME=$(ini_get $SDDM_CONF Theme Current.bak)
 run_cmd ini_set $SDDM_CONF Theme Current $OLD_THEME
 run_cmd ini_del $SDDM_CONF Theme Current.bak
 
-# remove theme folder
-run_cmd rm -rf $DEST_DIR
+# Remove DEST_DIR symlink (or dir if it's the old direct install)
+run_cmd rm -rf $DEST_DIR 2>/dev/null || true
+
+# Remove state dir (all the mutable files)
+run_cmd rm -rf $STATE_DIR
 
 # Deactivate color-sync
 user_template="/home/$SUDO_USER/.config/noctalia/user-templates.toml"

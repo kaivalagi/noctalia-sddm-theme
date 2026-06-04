@@ -8,7 +8,7 @@ Rectangle {
         root.selectedUser = user;
     }
 
-    color: config.mSurfaceVariant
+    color: Global.mSurfaceVariant
     LayoutMirroring.enabled: Qt.locale().textDirection == Qt.RightToLeft
     LayoutMirroring.childrenInherit: true
     width: Global.screenWidth
@@ -21,12 +21,18 @@ Rectangle {
         id: wallpaper
 
         anchors.fill: parent
-        source: config.background || Global.defaultBackground
+        source: Global.stateDir
+                ? "file://" + Global.stateDir + "/Assets/background.png"
+                : (config.background || Global.defaultBackground)
         fillMode: Image.PreserveAspectCrop
         asynchronous: true
         cache: true
         clip: true
         visible: Global.backgroundBlur <= 0
+        onStatusChanged: {
+            if (status === Image.Error && Global.stateDir)
+                source = config.background || Global.defaultBackground;
+        }
     }
 
     FastBlur {

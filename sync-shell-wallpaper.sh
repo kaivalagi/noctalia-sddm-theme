@@ -1,7 +1,8 @@
 #!/bin/bash
 
 THEME_NAME="noctalia"
-DEST_DIR="/usr/share/sddm/themes/$THEME_NAME/Assets"
+STATE_DIR="${STATE_DIR:-/var/lib/noctalia-sddm}"
+DEST_DIR="$STATE_DIR/Assets"
 JSON_FILE="$HOME/.cache/noctalia/wallpapers.json"
 
 # wait for wallpaper entry to be changed in json file before reading

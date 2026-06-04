@@ -11,6 +11,7 @@ PROJECT_ROOT="$(cd "$ROOT_DIR/.." && pwd)"
 PROJECT_NAME=noctalia
 
 DEST_DIR="/usr/share/sddm/themes/$PROJECT_NAME"
+STATE_DIR="${STATE_DIR:-/var/lib/noctalia-sddm}"
 SDDM_CONF="/etc/sddm.conf"
 SDDM_CONF_DIR="/etc/sddm.conf.d"
 

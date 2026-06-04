@@ -7,7 +7,7 @@ Item {
     id: avatar
 
     property string primaryUser: userModel.lastUser
-    property color borderColor: config.mPrimary
+    property color borderColor: Global.mPrimary
     property url fallbackLogo
     property int tryIndex: 0
     property string userIcon

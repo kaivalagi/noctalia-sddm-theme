@@ -30,31 +30,73 @@ QtObject {
         source: "Assets/nerd-font.ttf"
     }
 
+    readonly property string stateDir: config.stateDir || ""
+
+    readonly property var overrideConfig: parseStateConfig()
+
+    function readFile(path) {
+        if (!path) return "";
+        var xhr = new XMLHttpRequest();
+        xhr.open("GET", "file://" + path, false);
+        try {
+            xhr.send();
+            if (xhr.status === 200 || xhr.status === 0)
+                return xhr.responseText;
+        } catch (e) {}
+        return "";
+    }
+
+    function parseConfig(text) {
+        var result = {};
+        var lines = text.split('\n');
+        for (var i = 0; i < lines.length; i++) {
+            var line = lines[i].trim();
+            if (line && !line.startsWith('#') && !line.startsWith('[')) {
+                var eq = line.indexOf('=');
+                if (eq > 0)
+                    result[line.substring(0, eq).trim()] = line.substring(eq + 1).trim();
+            }
+        }
+        return result;
+    }
+
+    function parseStateConfig() {
+        if (!stateDir) return {};
+        var text = readFile(stateDir + "/theme.conf");
+        return text ? parseConfig(text) : {};
+    }
+
+    function cfg(key, fallback) {
+        if (overrideConfig.hasOwnProperty(key))
+            return overrideConfig[key];
+        return config[key] || fallback;
+    }
+
     readonly property string nerdFont: nerd.status === FontLoader.Ready ? nerd.name : "monospace"
-    readonly property string font: config.fontFamily || "Fira Sans, Noto Sans, sans-serif"
-    readonly property int backgroundBlur: config.blurRadius || 0
-    readonly property real cardOpacity: config.cardOpacity || 0
-    readonly property real cardBorderRadius: (config.cardRadius || 20) * scaleFactor
-    readonly property real buttonBorderRadius: (config.borderRadius || 20) * scaleFactor
-    readonly property real inputBorderRadius: (config.passwordInputRadius || 20) * scaleFactor
-    readonly property bool dropShadows: config.dropShadows === "true" || false
+    readonly property string font: cfg("fontFamily", "Fira Sans, Noto Sans, sans-serif")
+    readonly property int backgroundBlur: parseInt(cfg("blurRadius", "0"))
+    readonly property real cardOpacity: parseFloat(cfg("cardOpacity", "0"))
+    readonly property real cardBorderRadius: parseFloat(cfg("cardRadius", "20")) * scaleFactor
+    readonly property real buttonBorderRadius: parseFloat(cfg("borderRadius", "20")) * scaleFactor
+    readonly property real inputBorderRadius: parseFloat(cfg("passwordInputRadius", "20")) * scaleFactor
+    readonly property bool dropShadows: cfg("dropShadows", "false") === "true"
     // Colors
-    readonly property color mPrimary: config.mPrimary || "#fff59b"
-    readonly property color mOnPrimary: config.mOnPrimary || "#0e0e43"
-    readonly property color mSecondary: config.mSecondary || "#a9aefe"
-    readonly property color mOnSecondary: config.mOnSecondary || "#0e0e43"
-    readonly property color mTertiary: config.mTertiary || "#9BFECE"
-    readonly property color mOnTertiary: config.mOnTertiary || "#0e0e43"
-    readonly property color mError: config.mError || "#FD4663"
-    readonly property color mOnError: config.mOnError || "#0e0e43"
-    readonly property color mSurface: config.mSurface || "#070722"
-    readonly property color mOnSurface: config.mOnSurface || "#f3edf7"
-    readonly property color mSurfaceVariant: config.mSurfaceVariant || "#11112d"
-    readonly property color mOnSurfaceVariant: config.mOnSurfaceVariant || "#7c80b4"
-    readonly property color mOutline: config.mOutline || "#21215F"
-    readonly property color mShadow: config.mShadow || "#070722"
-    readonly property color mHover: config.mHover || "#9BFECE"
-    readonly property color mOnHover: config.mOnHover || "#0e0e43"
+    readonly property color mPrimary: cfg("mPrimary", "#fff59b")
+    readonly property color mOnPrimary: cfg("mOnPrimary", "#0e0e43")
+    readonly property color mSecondary: cfg("mSecondary", "#a9aefe")
+    readonly property color mOnSecondary: cfg("mOnSecondary", "#0e0e43")
+    readonly property color mTertiary: cfg("mTertiary", "#9BFECE")
+    readonly property color mOnTertiary: cfg("mOnTertiary", "#0e0e43")
+    readonly property color mError: cfg("mError", "#FD4663")
+    readonly property color mOnError: cfg("mOnError", "#0e0e43")
+    readonly property color mSurface: cfg("mSurface", "#070722")
+    readonly property color mOnSurface: cfg("mOnSurface", "#f3edf7")
+    readonly property color mSurfaceVariant: cfg("mSurfaceVariant", "#11112d")
+    readonly property color mOnSurfaceVariant: cfg("mOnSurfaceVariant", "#7c80b4")
+    readonly property color mOutline: cfg("mOutline", "#21215F")
+    readonly property color mShadow: cfg("mShadow", "#070722")
+    readonly property color mHover: cfg("mHover", "#9BFECE")
+    readonly property color mOnHover: cfg("mOnHover", "#0e0e43")
     readonly property bool isDarkMode: isDarkColor(mSurface)
 
     function isDarkColor(color) {

@@ -10,9 +10,9 @@ and [Noctalia Dev](https://noctalia.dev/)
 ## Features
 
 - Multiple user support (clicking top card allows you to switch between users)
-- Color sync with Noctalia-Shell via user-templates (optional)
-- Script for installation / removal `./installer/install.sh`
-  - theme directory: `/usr/share/sddm/themes/noctalia`
+- Color sync with Notcatlia-Shell via user-templates (optional)
+- Script for instalation / removal `./installer/install.sh
+  - theme directory : `/var/lib/noctalia-sddm` (symlinked to `/usr/share/sddm/themes/noctalia` for SDDM discovery)
   - SDDM configuration : `/etc/sddm.conf` if default is not found you will be prompted
     to select a .conf file from within `/etc/sddm.conf.d/` directory
   - shell integration: `~/.config/noctalia/user-templates.toml` (optional)
@@ -70,7 +70,13 @@ to view results
 
 ### Theme
 
-Copy directory to sddm themes with `sudo cp -r noctalia /usr/share/sddm/themes`
+Copy directory to the state directory with `sudo mkdir -p /var/lib/noctalia-sddm && sudo cp -r noctalia/* /var/lib/noctalia-sddm/`
+
+Optionally create a symlink for SDDM theme discovery:
+
+```sh
+sudo ln -sf /var/lib/noctalia-sddm /usr/share/sddm/themes/noctalia
+```
 
 Activate theme by opening either default `/etc/sddm.conf` or `/etc/sddm.conf.d/CUSTOM.conf`
 and changing the `Current` key to the following:
@@ -85,7 +91,7 @@ Current=noctalia
 Set file permissions for theme.conf (needed for Noctalia-Shell)
 
 ```sh
-sudo chmod 666 "/usr/share/sddm/themes/noctalia/theme.conf"
+sudo chmod 666 "/var/lib/noctalia-sddm/theme.conf"
 ```
 
 ### Color-Sync
@@ -97,8 +103,8 @@ Edit `~/.config/noctalia/user-templates.toml` Add the following lines to the bot
 ```ini
 # SDDM GREETER
 [templates.sddm]
-input_path = "/usr/share/sddm/themes/noctalia/theme.template.conf"
-output_path = "/usr/share/sddm/themes/noctalia/theme.conf"
+input_path = "/var/lib/noctalia-sddm/theme.template.conf"
+output_path = "/var/lib/noctalia-sddm/theme.conf"
 ```
 
 ### Wallpaper-sync
@@ -107,13 +113,13 @@ Open Noctalia-Shell `Settings > Hooks` and add the following inside
 "Wallpaper changed" then press the Test button
 
 ```sh
-/usr/share/sddm/themes/noctalia/sync-shell-wallpaper.sh
+/var/lib/noctalia-sddm/sync-shell-wallpaper.sh
 ```
 
-Set file permissions for background.png (gets overwritten by the script)
+Set file permissions for wallpaper.png (gets overwritten by the script)
 
 ```sh
-sudo chmod 666 "/usr/share/sddm/themes/noctalia/Assets/background.png"
+sudo chmod 666 "/usr/share/sddm/themes/noctalia/Assets/wallpaper.png"
 ```
 
 </details>
@@ -121,7 +127,7 @@ sudo chmod 666 "/usr/share/sddm/themes/noctalia/Assets/background.png"
 ## Test theme installation
 
 ```sh
-sddm-greeter --test-mode --theme /usr/share/sddm/themes/noctalia
+sddm-greeter --test-mode --theme /var/lib/noctalia-sddm
 ```
 
 ## Configuration
@@ -157,6 +163,76 @@ you see fit and then refresh your theme within Noctalia settings
 
 </details>
 
+### NixOS (declarative)
+
+The theme can be installed declaratively on NixOS using the included flake.
+
+How it works: the theme is installed as a normal SDDM package (read-only in the Nix store). `theme.conf` includes a `stateDir=/var/lib/noctalia-sddm` key. The QML code reads both the Nix store config and any override file in the state directory, so color-sync and wallpaper-sync work through a writable state directory without changing how SDDM loads the theme.
+
+**Simple usage** (like any other SDDM theme package):
+
+```nix
+{
+  nixpkgs.overlays = [ noctalia-sddm-theme.overlays.default ];
+
+  services.displayManager.sddm = {
+    enable = true;
+    theme = "noctalia";
+    extraPackages = [ pkgs.noctalia-sddm-theme ];
+  };
+}
+```
+
+The theme works read-only. Color-sync and wallpaper-sync are not available without the state directory.
+
+**With color-sync / wallpaper-sync** (via the NixOS module):
+
+```nix
+# flake.nix
+{
+  inputs = {
+    nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
+
+    noctalia-sddm-theme = {
+      url = "github:kaivalagi/noctalia-sddm-theme";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+  };
+
+  outputs = { self, nixpkgs, noctalia-sddm-theme, ... }: {
+    nixosConfigurations.my-machine = nixpkgs.lib.nixosSystem {
+      modules = [
+        noctalia-sddm-theme.nixosModules.default
+        {
+          programs.noctalia-sddm = {
+            enable = true;
+            # enableColorSync = true;   # optional
+            # enableWallpaperSync = true; # optional
+          };
+        }
+      ];
+    };
+  };
+}
+```
+
+The module auto-configures SDDM (`theme = "noctalia"` + `extraPackages`) and creates `/var/lib/noctalia-sddm/` on boot with writable copies of `theme.conf` and `Assets/background.png`. The QML checks this state directory for overrides at runtime.
+
+**Color-Sync on NixOS:**
+
+Enable `enableColorSync = true` in your NixOS config. This makes `theme.conf` world-writable. Then configure Noctalia-Shell's user templates to point to:
+
+- input_path: `/var/lib/noctalia-sddm/theme.template.conf`
+- output_path: `/var/lib/noctalia-sddm/theme.conf`
+
+**Wallpaper-Sync on NixOS:**
+
+Enable `enableWallpaperSync = true` in your NixOS config. Then add the following hook in Noctalia-Shell `Settings > Hooks > Wallpaper changed`:
+
+```sh
+/var/lib/noctalia-sddm/sync-shell-wallpaper.sh
+```
+
 <details>
 <summary>Without Color-Sync (standalone)</summary>
 
@@ -164,7 +240,7 @@ Open `theme.conf` file with your favorite editor and
  change any of the values you see fit.
 
 ```sh
-sudo nano /etc/share/sddm/themes/noctalia/theme.conf
+sudo nano /var/lib/noctalia-sddm/theme.conf
 ```
 
 </details>
